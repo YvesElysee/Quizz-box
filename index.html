@@ -1,0 +1,480 @@
+<!DOCTYPE html><html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Site Quiz — By Elysée</title>
+  <style>
+    :root {
+      --primary: #1e90ff;
+      --primary-dark: #0e6fd6;
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --success: #16a34a;
+      --danger: #dc2626;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Arial, "Apple Color Emoji", "Segoe UI Emoji"; background: var(--bg); color: var(--text); }
+    header { background: linear-gradient(135deg, var(--primary), #6aa9ff); color: #fff; padding: 28px 16px; text-align: center; }
+    header h1 { margin: 0; font-size: 1.8rem; }/* Nav */
+nav { background: var(--card); position: sticky; top: 0; z-index: 10; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+.nav { display: flex; flex-wrap: wrap; gap: 8px; max-width: 980px; margin: 0 auto; padding: 8px; }
+.nav a { text-decoration: none; color: var(--text); padding: 10px 14px; border-radius: 10px; transition: background .2s; }
+.nav a:hover { background: #eef2ff; }
+.nav a.active { background: var(--primary); color: #fff; }
+
+/* Sections */
+main { max-width: 980px; margin: 18px auto; padding: 0 12px; }
+section { display: none; }
+section.active { display: block; }
+
+/* Cards & buttons */
+.card { background: var(--card); border-radius: 16px; padding: 18px; box-shadow: 0 8px 24px rgba(0,0,0,0.06); }
+.center { text-align: center; }
+.btn { display: inline-block; background: var(--primary); color: #fff; border: 0; padding: 10px 16px; border-radius: 10px; cursor: pointer; transition: transform .05s ease, background .2s; }
+.btn:hover { background: var(--primary-dark); }
+.btn:active { transform: translateY(1px); }
+.btn-outline { background: transparent; color: var(--primary); border: 1px solid var(--primary); }
+
+/* Quiz */
+.quiz h2 { margin-top: 0; }
+.options { display: grid; gap: 10px; margin: 12px 0; }
+.option-btn { width: 100%; text-align: left; padding: 12px; border-radius: 10px; background: #f3f4f6; border: 1px solid #e5e7eb; cursor: pointer; }
+.option-btn:hover { background: #e5f0ff; }
+.meta { color: var(--muted); font-size: .95rem; margin: 6px 0 12px; }
+.hint { font-size: .9rem; color: var(--muted); }
+
+/* Tables */
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 10px; border-bottom: 1px solid #e5e7eb; text-align: left; }
+thead th { background: #eef2ff; }
+
+/* Forms */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+label { font-weight: 600; font-size: .95rem; }
+input[type="text"], input[type="password"], textarea, select { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid #e5e7eb; background: #fff; }
+
+.success { color: var(--success); }
+.danger { color: var(--danger); }
+.muted { color: var(--muted); }
+
+/* Footer */
+footer { text-align: center; padding: 30px 10px; color: var(--muted); }
+
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🎓 Site de Quiz — By Elysée</h1>
+    <p style="margin:6px 0 0">Apprends, joue, progresse — et grimpe au classement.</p>
+  </header>  <nav>
+    <div class="nav" id="nav">
+      <a href="#home" data-target="home" class="active">Accueil</a>
+      <a href="#quiz" data-target="quiz">Quiz</a>
+      <a href="#scoreboard" data-target="scoreboard">Classement</a>
+      <a href="#results" data-target="results">Résultats</a>
+      <a href="#admin" data-target="admin">Admin</a>
+      <a href="#about" data-target="about">À propos</a>
+    </div>
+  </nav>  <main>
+    <!-- Accueil -->
+    <section id="home" class="active">
+      <div class="card center">
+        <h2>Bienvenue 👋</h2>
+        <p>Prêt à tester tes connaissances ? Clique ci-dessous pour commencer le quiz. Tu auras <b>15 secondes</b> par question.</p>
+        <button class="btn" id="startQuizBtn">Commencer le quiz</button>
+        <p class="hint">Astuce : invite des amis, entre leurs noms à la fin, et comparez vos scores dans le classement 🏆.</p>
+      </div>
+    </section><!-- Quiz -->
+<section id="quiz">
+  <div class="card quiz">
+    <h2>Quiz 🎯</h2>
+    <div class="meta"><span id="timer">⏳ 15s</span> • Question <span id="qIndex">1</span>/<span id="qTotal">5</span></div>
+    <div id="questionBox" class="center" style="margin-bottom:10px;"></div>
+    <div id="options" class="options"></div>
+    <div class="center">
+      <button class="btn btn-outline" id="nextBtn" style="display:none">Question suivante</button>
+    </div>
+    <p id="feedback" class="muted" style="min-height:20px"></p>
+  </div>
+</section>
+
+<!-- Résultats (dernier score) -->
+<section id="results">
+  <div class="card center">
+    <h2>Résultats 📊</h2>
+    <p id="finalScore" style="font-size:1.2rem; margin-bottom:14px;">Aucun résultat pour l'instant.</p>
+    <button class="btn" id="restartBtn">Recommencer</button>
+  </div>
+</section>
+
+<!-- Classement -->
+<section id="scoreboard">
+  <div class="card">
+    <h2>🏆 Classement</h2>
+    <table>
+      <thead><tr><th>#</th><th>Joueur</th><th>Score</th><th>Date</th></tr></thead>
+      <tbody id="scoreTable"></tbody>
+    </table>
+    <div class="center" style="margin-top:10px;">
+      <button class="btn btn-outline" id="clearScoresBtn">Effacer le classement</button>
+    </div>
+  </div>
+</section>
+
+<!-- Admin (protégé) -->
+<section id="admin">
+  <div class="card">
+    <h2>🔑 Administration</h2>
+    <div id="adminGate"></div>
+    <div id="adminPanel" style="display:none;">
+      <div class="grid-2">
+        <div>
+          <h3>Ajouter une question</h3>
+          <label>Intitulé</label>
+          <textarea id="admQ" rows="2" placeholder="Tape la question..."></textarea>
+          <div class="grid-2">
+            <div>
+              <label>Option 1</label>
+              <input id="admO1" type="text" />
+            </div>
+            <div>
+              <label>Option 2</label>
+              <input id="admO2" type="text" />
+            </div>
+            <div>
+              <label>Option 3</label>
+              <input id="admO3" type="text" />
+            </div>
+            <div>
+              <label>Option 4</label>
+              <input id="admO4" type="text" />
+            </div>
+          </div>
+          <label>Bonne réponse</label>
+          <select id="admCorrect">
+            <option value="0">Option 1</option>
+            <option value="1">Option 2</option>
+            <option value="2">Option 3</option>
+            <option value="3">Option 4</option>
+          </select>
+          <div class="center" style="margin-top:10px;">
+            <button class="btn" id="addQuestionBtn">➕ Ajouter</button>
+          </div>
+        </div>
+        <div>
+          <h3>Banque de questions</h3>
+          <div class="hint">Clique sur la corbeille pour supprimer une question.</div>
+          <div id="questionsList" style="margin-top:10px"></div>
+          <div class="center" style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-outline" id="clearQuestionsBtn">🗑️ Tout supprimer</button>
+            <button class="btn btn-outline" id="exportBtn">⬇️ Exporter JSON</button>
+            <label class="btn btn-outline" for="importFile">⬆️ Importer JSON</label>
+            <input id="importFile" type="file" accept="application/json" style="display:none" />
+          </div>
+        </div>
+      </div>
+
+      <hr style="margin:18px 0; border:none; border-top:1px solid #e5e7eb;"/>
+      <h3>Compte administrateur</h3>
+      <div class="grid-2">
+        <div>
+          <label>Nouveau mot de passe</label>
+          <input id="newPwd" type="password" placeholder="••••••" />
+        </div>
+        <div style="align-self:end">
+          <button class="btn" id="changePwdBtn">Changer le mot de passe</button>
+          <button class="btn btn-outline" id="logoutBtn" style="margin-left:8px;">Se déconnecter</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- À propos -->
+<section id="about">
+  <div class="card">
+    <h2>À propos</h2>
+    <p>Ce mini-site a été conçu par <b>Elysée</b> — esprit curieux, codeur en herbe, et capitaine du navire 🧭. Entièrement front‑end (HTML/CSS/JS), il stocke les données dans le <i>localStorage</i> du navigateur.</p>
+    <ul>
+      <li>Rubriques : Accueil, Quiz, Résultats, Classement, Admin.</li>
+      <li>Scoreboard persistant, questions éditables côté Admin.</li>
+      <li>Accès Admin protégé par identifiants choisis par toi.</li>
+    </ul>
+  </div>
+</section>
+
+  </main>  <footer>
+    © <span id="year"></span> — By Elysée. Bon jeu !
+  </footer>  <script>
+    // ===== Utilitaires =====
+    const $ = sel => document.querySelector(sel);
+    const $$ = sel => Array.from(document.querySelectorAll(sel));
+
+    function navTo(id) {
+      $$("main section").forEach(s=>s.classList.remove("active"));
+      $(`#${id}`).classList.add("active");
+      $$(".nav a").forEach(a=>a.classList.toggle("active", a.dataset.target===id));
+    }
+
+    $$(".nav a").forEach(a=>{
+      a.addEventListener("click", (e)=>{ e.preventDefault(); navTo(a.dataset.target); });
+    });
+
+    $("#year").textContent = new Date().getFullYear();
+
+    // ===== Données par défaut =====
+    const DEFAULT_QUESTIONS = [
+      { q: "Quelle est la capitale du Cameroun ?", opts: ["Douala","Yaoundé","Garoua","Bafoussam"], a: 1 },
+      { q: "HTML sert à ?", opts: ["Styliser la page","Structurer la page","Gérer la base de données","Créer un serveur"], a: 1 },
+      { q: "En CSS, la propriété pour changer la couleur du texte est ?", opts: ["font-color","text-color","color","background-color"], a: 2 },
+      { q: "L'indépendance du Cameroun (République) :", opts: ["1960","1958","1965","1972"], a: 0 },
+      { q: "En JavaScript, pour afficher un message en console :", opts: ["print()","console.log()","message()","alertBox()"], a: 1 }
+    ];
+
+    // Storage helpers
+    const store = {
+      get(key, fallback){ try { const v = localStorage.getItem(key); return v? JSON.parse(v) : fallback; } catch { return fallback; } },
+      set(key, val){ localStorage.setItem(key, JSON.stringify(val)); },
+      del(key){ localStorage.removeItem(key); }
+    };
+
+    // ====== Admin credentials (username + SHA-256 hash) ======
+    const CREDS_KEY = "quiz_admin_creds";
+    const LOGIN_FLAG = "quiz_admin_logged_in"; // sessionStorage
+
+    async function sha256(text){
+      const data = new TextEncoder().encode(text);
+      const hash = await crypto.subtle.digest('SHA-256', data);
+      return Array.from(new Uint8Array(hash)).map(b=>b.toString(16).padStart(2,'0')).join('');
+    }
+
+    function adminCreds(){ return store.get(CREDS_KEY, null); }
+    function isLogged(){ return sessionStorage.getItem(LOGIN_FLAG) === '1'; }
+    function requireAdminUI(){
+      const gate = $("#adminGate");
+      const panel = $("#adminPanel");
+      if(!adminCreds()){
+        // First-time setup
+        gate.innerHTML = `
+          <div class="card" style="background:#f8fafc">
+            <h3>Première configuration</h3>
+            <p class="muted">Choisis tes identifiants administrateur. Garde-les précieusement.</p>
+            <div class="grid-2">
+              <div>
+                <label>Nom d'utilisateur</label>
+                <input id="setupUser" type="text" placeholder="ex: elysee" />
+              </div>
+              <div>
+                <label>Mot de passe</label>
+                <input id="setupPwd" type="password" placeholder="••••••" />
+              </div>
+            </div>
+            <div class="center" style="margin-top:10px;">
+              <button class="btn" id="setupBtn">Enregistrer</button>
+            </div>
+          </div>`;
+        panel.style.display = 'none';
+        $("#setupBtn").onclick = async ()=>{
+          const u = $("#setupUser").value.trim();
+          const p = $("#setupPwd").value;
+          if(!u || !p){ alert("Renseigne un utilisateur et un mot de passe."); return; }
+          const hash = await sha256(p);
+          store.set(CREDS_KEY, { user:u, hash });
+          sessionStorage.setItem(LOGIN_FLAG,'1');
+          renderAdminPanel();
+        };
+      } else if(!isLogged()){
+        // Login form
+        gate.innerHTML = `
+          <div class="card" style="background:#f8fafc">
+            <h3>Connexion admin</h3>
+            <div class="grid-2">
+              <div>
+                <label>Nom d'utilisateur</label>
+                <input id="loginUser" type="text" />
+              </div>
+              <div>
+                <label>Mot de passe</label>
+                <input id="loginPwd" type="password" />
+              </div>
+            </div>
+            <div class="center" style="margin-top:10px;">
+              <button class="btn" id="loginBtn">Se connecter</button>
+            </div>
+          </div>`;
+        panel.style.display = 'none';
+        $("#loginBtn").onclick = async ()=>{
+          const u = $("#loginUser").value.trim();
+          const p = $("#loginPwd").value;
+          const creds = adminCreds();
+          if(!creds){ alert("Aucun compte configuré."); return; }
+          const ok = (u === creds.user) && ((await sha256(p)) === creds.hash);
+          if(ok){ sessionStorage.setItem(LOGIN_FLAG,'1'); renderAdminPanel(); }
+          else { alert("Identifiants incorrects."); }
+        };
+      } else {
+        // Already logged
+        renderAdminPanel();
+      }
+    }
+
+    function renderAdminPanel(){
+      $("#adminGate").innerHTML = `<p class="success">Connecté en tant qu'admin ✔</p>`;
+      $("#adminPanel").style.display = 'block';
+      refreshQuestionsList();
+    }
+
+    // ===== Questions =====
+    function getQuestions(){ return store.get('quiz_questions', DEFAULT_QUESTIONS); }
+    function setQuestions(arr){ store.set('quiz_questions', arr); }
+
+    function refreshQuestionsList(){
+      const box = $("#questionsList");
+      const qs = getQuestions();
+      if(!qs.length){ box.innerHTML = '<p class="muted">Aucune question pour le moment.</p>'; return; }
+      box.innerHTML = qs.map((q,i)=>{
+        const opts = q.opts.map((o,idx)=>`<li>${idx===q.a?'<b>✔':''}${o}${idx===q.a?'</b>':''}</li>`).join('');
+        return `<div class="card" style="padding:12px; margin-bottom:10px;">
+          <div style="display:flex; gap:10px; justify-content:space-between; align-items:start;">
+            <div style="flex:1;">
+              <b>${i+1}. ${q.q}</b>
+              <ul style="margin:8px 0 0 18px;">${opts}</ul>
+            </div>
+            <button class="btn btn-outline" data-del="${i}">🗑️</button>
+          </div>
+        </div>`
+      }).join('');
+      box.querySelectorAll('[data-del]').forEach(btn=>{
+        btn.onclick = ()=>{
+          const idx = +btn.dataset.del;
+          const qs = getQuestions();
+          qs.splice(idx,1); setQuestions(qs); refreshQuestionsList();
+        };
+      });
+    }
+
+    $("#addQuestionBtn").onclick = ()=>{
+      const q = $("#admQ").value.trim();
+      const o1 = $("#admO1").value.trim();
+      const o2 = $("#admO2").value.trim();
+      const o3 = $("#admO3").value.trim();
+      const o4 = $("#admO4").value.trim();
+      const a = +$("#admCorrect").value;
+      if(!q || !o1 || !o2 || !o3 || !o4){ alert("Remplis toutes les options."); return; }
+      const qs = getQuestions();
+      qs.push({ q, opts:[o1,o2,o3,o4], a });
+      setQuestions(qs);
+      $("#admQ").value = $("#admO1").value = $("#admO2").value = $("#admO3").value = $("#admO4").value = '';
+      $("#admCorrect").value = '0';
+      refreshQuestionsList();
+    };
+
+    $("#clearQuestionsBtn").onclick = ()=>{
+      if(confirm("Supprimer toutes les questions ?")) { setQuestions([]); refreshQuestionsList(); }
+    };
+
+    $("#exportBtn").onclick = ()=>{
+      const data = JSON.stringify(getQuestions(), null, 2);
+      const blob = new Blob([data], {type:'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'questions_quiz.json'; a.click();
+      URL.revokeObjectURL(url);
+    };
+
+    $("#importFile").addEventListener('change', (e)=>{
+      const file = e.target.files[0]; if(!file) return;
+      const reader = new FileReader();
+      reader.onload = ()=>{
+        try { const arr = JSON.parse(reader.result); if(Array.isArray(arr)) { setQuestions(arr); refreshQuestionsList(); } else throw new Error(); }
+        catch { alert('Fichier invalide'); }
+      };
+      reader.readAsText(file);
+    });
+
+    // ===== Admin compte actions =====
+    $("#changePwdBtn").onclick = async ()=>{
+      const newPwd = $("#newPwd").value; if(!newPwd){ alert('Entre un mot de passe.'); return; }
+      const creds = adminCreds(); if(!creds){ alert('Aucun compte.'); return; }
+      creds.hash = await sha256(newPwd); store.set(CREDS_KEY, creds); $("#newPwd").value=''; alert('Mot de passe mis à jour.');
+    };
+    $("#logoutBtn").onclick = ()=>{ sessionStorage.removeItem(LOGIN_FLAG); requireAdminUI(); };
+
+    // ===== Quiz runtime =====
+    let qi = 0, score = 0, timer = 15, tick = null, currentQ = null;
+
+    function loadQuiz(){
+      const qs = getQuestions();
+      $("#qTotal").textContent = qs.length;
+      qi = 0; score = 0; showQuestion();
+    }
+
+    function showQuestion(){
+      const qs = getQuestions();
+      if(qi >= qs.length){ return endQuiz(); }
+      currentQ = qs[qi];
+      $("#qIndex").textContent = qi+1;
+      $("#questionBox").innerHTML = `<h3 style="margin:0">${currentQ.q}</h3>`;
+      const optsBox = $("#options");
+      optsBox.innerHTML = currentQ.opts.map((o,i)=>`<button class="option-btn" data-i="${i}">${o}</button>`).join('');
+      $("#feedback").textContent = '';
+      $("#nextBtn").style.display = 'none';
+
+      optsBox.querySelectorAll('.option-btn').forEach(btn=>{
+        btn.onclick = ()=>{
+          const i = +btn.dataset.i;
+          if(i === currentQ.a){ score++; $("#feedback").innerHTML = '<span class="success">Bonne réponse ✔</span>'; }
+          else { $("#feedback").innerHTML = `<span class="danger">Oups. Réponse attendue : ${currentQ.opts[currentQ.a]}</span>`; }
+          stopTimer();
+          $("#nextBtn").style.display = 'inline-block';
+        };
+      });
+
+      resetTimer(); startTimer();
+    }
+
+    function resetTimer(){ timer = 15; $("#timer").textContent = `⏳ ${timer}s`; }
+    function startTimer(){ tick = setInterval(()=>{ timer--; $("#timer").textContent = `⏳ ${timer}s`; if(timer<=0){ stopTimer(); $("#feedback").innerHTML = `<span class="muted">Temps écoulé. Réponse : ${currentQ.opts[currentQ.a]}</span>`; $("#nextBtn").style.display = 'inline-block'; } }, 1000); }
+    function stopTimer(){ if(tick){ clearInterval(tick); tick = null; } }
+
+    $("#nextBtn").onclick = ()=>{ qi++; showQuestion(); };
+    $("#startQuizBtn").onclick = ()=>{ navTo('quiz'); loadQuiz(); };
+    $("#restartBtn").onclick = ()=>{ navTo('quiz'); loadQuiz(); };
+
+    function endQuiz(){
+      stopTimer();
+      const total = getQuestions().length;
+      const msg = `🎉 Bravo ! Score : ${score}/${total}`;
+      $("#finalScore").textContent = msg;
+      navTo('results');
+      // Enregistrer au classement
+      setTimeout(()=>{
+        const name = prompt('Entre ton nom pour le classement :');
+        if(name){ saveScore(name, score, total); renderScores(); }
+      }, 200);
+    }
+
+    // ===== Classement =====
+    function scores(){ return store.get('quiz_scores', []); }
+    function saveScore(name, score, total){
+      const row = { name, score, total, date: new Date().toISOString() };
+      const arr = scores();
+      arr.push(row);
+      arr.sort((a,b)=> b.score - a.score || new Date(b.date)-new Date(a.date));
+      store.set('quiz_scores', arr.slice(0,100));
+    }
+    function renderScores(){
+      const tb = $("#scoreTable");
+      const arr = scores();
+      if(!arr.length){ tb.innerHTML = '<tr><td colspan="4" class="muted">Aucun score pour l\'instant.</td></tr>'; return; }
+      tb.innerHTML = arr.map((r,i)=>`<tr><td>${i+1}</td><td>${r.name}</td><td>${r.score}/${r.total}</td><td>${new Date(r.date).toLocaleString()}</td></tr>`).join('');
+    }
+    $("#clearScoresBtn").onclick = ()=>{ if(confirm('Effacer tout le classement ?')) { store.del('quiz_scores'); renderScores(); } };
+
+    // ===== Init =====
+    renderScores();
+    requireAdminUI();
+  </script></body>
+</html>
