@@ -403,7 +403,7 @@ footer { text-align: center; padding: 30px 10px; color: var(--muted); }
     $("#logoutBtn").onclick = ()=>{ sessionStorage.removeItem(LOGIN_FLAG); requireAdminUI(); };
 
     // ===== Quiz runtime =====
-    let qi = 0, score = 0, timer = 15, tick = null, currentQ = null;
+    let qi = 0, score = 0, timer = 60, tick = null, currentQ = null;
 
     function loadQuiz(){
       const qs = getQuestions();
@@ -435,7 +435,7 @@ footer { text-align: center; padding: 30px 10px; color: var(--muted); }
       resetTimer(); startTimer();
     }
 
-    function resetTimer(){ timer = 15; $("#timer").textContent = `⏳ ${timer}s`; }
+    function resetTimer(){ timer = 60; $("#timer").textContent = `⏳ ${timer}s`; }
     function startTimer(){ tick = setInterval(()=>{ timer--; $("#timer").textContent = `⏳ ${timer}s`; if(timer<=0){ stopTimer(); $("#feedback").innerHTML = `<span class="muted">Temps écoulé. Réponse : ${currentQ.opts[currentQ.a]}</span>`; $("#nextBtn").style.display = 'inline-block'; } }, 1000); }
     function stopTimer(){ if(tick){ clearInterval(tick); tick = null; } }
 
